@@ -1,0 +1,16 @@
+{
+  "plan": "plan.json",
+  "init_closed": ["toilet", "bath"],
+  "heights": { "wall": 1.2, "low_block": 0.8, "head": 2.0, "particle": 1.0, "neighbor": 0.25 },
+  "openings3d": {
+    "balL": { "sill": 0.0, "curtain": true, "inward": [0, -1] },
+    "balR": { "sill": 0.0, "curtain": true, "inward": [0, -1] },
+    "bed":  { "sill": 0.9, "curtain": true, "inward": [0, 1] },
+    "doma": { "sill": 0.9, "curtain": true, "inward": [0, 1] }
+  },
+  "scenery": {
+    "trees":    [ [-150, -110, 3.0], [600, -80, 2.6], [-170, 560, 2.8], [640, 1010, 3.2] ],
+    "shrubs":   [ [-60, 1000], [110, 1040], [300, 1050], [480, 1010], [40, -60], [330, -70], [-120, 250], [570, 420] ],
+    "planters": [ [95, 885], [330, 885] ]
+  }
+}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>WindStudy 3D 通風シミュレーション（デモ）</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#f4f5f7; --panel:#fff; --ink:#222; --sub:#666; --line:#ddd; --accent:#e8632b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; font-size:14px; }
+  header { display:flex; align-items:center; gap:12px; height:40px; padding:0 16px; background:#1c1c1c; color:#fff; overflow:hidden; white-space:nowrap; }
+  header h1 { font-size:15px; margin:0; font-weight:600; flex:none; }
+  header .guide { font-size:12px; opacity:.85; overflow:hidden; text-overflow:ellipsis; }
+  header .stat { margin-left:auto; font-size:12px; color:#ffd2bd; flex:none; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 200px; gap:12px; padding:12px; height:calc(100vh - 40px); height:calc(100dvh - 40px); }
+  .left { display:flex; flex-direction:column; gap:8px; min-width:0; min-height:0; }
+  #stage { flex:1; min-height:0; position:relative; background:#e9eef3; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  #cv { position:absolute; left:0; top:0; width:100%; height:100%; display:block; touch-action:none; }
+  #msg { position:absolute; left:0; top:0; right:0; bottom:0; display:none; align-items:center; justify-content:center; text-align:center; padding:24px; font-size:15px; color:#444; background:#e9eef3; }
+  #notes { position:relative; display:flex; align-items:center; gap:8px; font-size:11px; color:var(--sub); line-height:1.5; }
+  #notes span { flex:1; min-width:0; }
+  #btnInfo { flex:none; width:24px; height:24px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--sub); font-size:13px; font-style:italic; font-family:Georgia,serif; line-height:1; cursor:pointer; padding:0; }
+  #infoPop { position:absolute; left:0; right:0; bottom:calc(100% + 6px); z-index:5; background:#fff; border:1px solid #ccc; border-radius:8px; padding:10px 14px; box-shadow:0 4px 16px rgba(0,0,0,.18); font-size:12px; color:#333; line-height:1.6; }
+  #infoPop[hidden] { display:none; }
+  #infoPop p { margin:0 0 4px; }
+  #infoPop p:last-child { margin:0; }
+  aside { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; overflow:auto; min-height:0; }
+  aside h2 { font-size:12px; color:var(--sub); margin:12px 0 6px; font-weight:600; }
+  aside h2:first-child { margin-top:0; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+  .seg { display:flex; gap:4px; }
+  button.t, .seg button, .grid3 button { padding:8px 4px; border:1px solid var(--line); background:#fafafa; border-radius:6px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .seg button { flex:1; }
+  button.t.main { width:100%; margin-bottom:6px; }
+  button.t.accent { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .grid3 .c { background:transparent; border:none; font-size:18px; }
+  .legbar { height:14px; border-radius:3px; border:1px solid var(--line);
+    background:linear-gradient(90deg, rgba(120,140,170,.20) 10%, rgba(80,170,255,.42) 30%, rgba(90,200,120,.50) 50%, rgba(250,190,60,.56) 70%, rgba(240,80,60,.62) 90%), #f4dcb2; }
+  .legnames { display:grid; grid-template-columns:repeat(5,1fr); margin-top:3px; font-size:10px; color:var(--sub); text-align:center; white-space:nowrap; }
+  .note { font-size:11px; color:var(--sub); line-height:1.5; min-height:1.5em; }
+  #dbg canvas { width:220px; image-rendering:pixelated; border:1px solid var(--line); }
+  @media (max-width:899px){
+    main { display:flex; flex-direction:column; height:auto; padding:8px; gap:8px; }
+    .left { display:contents; }
+    #stage { flex:none; order:1; height:58svh; min-height:360px; }
+    #notes { order:2; }
+    aside { order:3; width:auto; overflow:visible; }
+    header .guide { display:none; }
+  }
+</style>
+</head>
+<body>
+<header><h1>WindStudy 3D</h1><span class="guide">窓をタップ ／ ドラッグで回す</span><span class="stat" id="stat"></span></header>
+<main>
+  <div class="left">
+    <div id="stage"><canvas id="cv"></canvas><div id="msg"></div></div>
+    <div id="notes">
+      <span>簡易計算による傾向表示です。数値は保証しません。壁は中が見えるよう1.2mで切って表示しています。</span>
+      <button id="btnInfo" aria-label="注記を開く" aria-expanded="false">i</button>
+      <div id="infoPop" hidden>
+        <p>簡易計算による傾向表示です。風速・換気量などの数値は保証しません。</p>
+        <p>カーテンの揺れと風の粒は、計算した風の向きと強さを見やすく表したものです。壁は中が見えるよう低く切っています。高窓と低窓の高さ差、周辺建物の影響は含みません。</p>
+        <p>壁は途中（1.2m）で切って表示しています。中の様子を見せるための表示で、実際の壁は天井まであります。</p>
+        <p>庭の草木と日差しは模型としての飾りです。実際の日当たりや周りの様子を表したものではありません。草木の揺れは、計算した風に合わせています。</p>
+        <p>操作: 窓をタップで開け閉め ／ 指1本で回す ／ 指2本で拡大・移動</p>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <button class="t main accent" id="btnRec">おすすめの窓を開ける</button>
+    <button class="t main" id="btnReset">最初に戻す</button>
+    <h2>風向き</h2><div class="grid3" id="dial"></div>
+    <h2>表示</h2>
+    <div class="seg" id="view"><button data-v="both" class="on">粒＋色</button><button data-v="particles">粒</button><button data-v="heat">色</button></div>
+    <h2>色の目安</h2>
+    <div class="legbar"></div>
+    <div class="legnames"><span>よどみ</span><span>弱</span><span>中</span><span>強</span><span>最強</span></div>
+    <h2>カメラ演出</h2>
+    <div class="seg" id="camMode"><button data-c="on" class="on">ON</button><button data-c="off">OFF</button></div>
+    <h2>自動回転</h2>
+    <div class="seg" id="rotMode"><button data-r="on">ON</button><button data-r="off" class="on">OFF</button></div>
+    <p class="note" id="hint" style="margin-top:12px"></p>
+    <div id="dbg"></div>
+  </aside>
+</main>
+<script src="lib/three.min.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/model.js"></script>
+<script src="js/heat.js"></script>
+<script src="js/wind.js"></script>
+<script src="js/curtain.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
