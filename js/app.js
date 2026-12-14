@@ -222,7 +222,9 @@ async function init(){
   { const off = params.get('autocam') === '0' || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if(off) cam.setAutoEnabled(false); events.length = 0; syncAutoUI(); }
   // 自動回転 ON/OFF（既定OFF。?rotate=1 でONで始まる。「視差効果を減らす」の端末ではOFFで始まる）
-  function syncRotUI(){ Array.from($('rotMode').children).forEach(b => b.classList.toggle('on', (b.dataset.r === 'on') === cam.autoRotate)); }
+  function syncRotUI(){ Array.from($('rotMode').children).forEach(b => b.classList.toggle('on', (b.dataset.r === 'on') === cam.autoRotate));
+    const t = $('rotTop'); t.classList.toggle('on', cam.autoRotate); t.textContent = cam.autoRotate ? '自動回転 ON' : '自動回転 OFF'; t.setAttribute('aria-pressed', cam.autoRotate ? 'true' : 'false'); }
+  $('rotTop').onclick = () => setAutoRotate(!cam.autoRotate);   // 上の帯の切替（操作欄の自動回転と同じもの）
   function setAutoRotate(b){ cam.setAutoRotate(b); syncRotUI(); }
   Array.from($('rotMode').children).forEach(b => b.onclick = () => setAutoRotate(b.dataset.r === 'on'));
   { const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

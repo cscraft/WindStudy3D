@@ -14,6 +14,8 @@
   header h1 { font-size:15px; margin:0; font-weight:600; flex:none; }
   header .guide { font-size:12px; opacity:.85; overflow:hidden; text-overflow:ellipsis; }
   header .stat { margin-left:auto; font-size:12px; color:#ffd2bd; flex:none; }
+  header .rotBtn { flex:none; height:28px; padding:0 12px; border:1px solid #777; border-radius:14px; background:transparent; color:#fff; font-size:12px; font-family:inherit; cursor:pointer; }
+  header .rotBtn.on { background:var(--accent); border-color:var(--accent); }
   main { display:grid; grid-template-columns:minmax(0,1fr) 200px; gap:12px; padding:12px; height:calc(100vh - 40px); height:calc(100dvh - 40px); }
   .left { display:flex; flex-direction:column; gap:8px; min-width:0; min-height:0; }
   #stage { flex:1; min-height:0; position:relative; background:#e9eef3; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
@@ -53,7 +55,7 @@
 </style>
 </head>
 <body>
-<header><h1>WindStudy 3D</h1><span class="guide">窓をタップ ／ ドラッグで回す</span><span class="stat" id="stat"></span></header>
+<header><h1>WindStudy 3D</h1><span class="guide">窓をタップ ／ ドラッグで回す</span><span class="stat" id="stat"></span><button class="rotBtn" id="rotTop" aria-pressed="false">自動回転 OFF</button></header>
 <main>
   <div class="left">
     <div id="stage"><canvas id="cv"></canvas><div id="msg"></div></div>
